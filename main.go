@@ -32,6 +32,14 @@ func (k *keycloakAuth) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
 			return
 		}
 
+		// Validate audience claim
+		expectedAudience := k.ClientID // or a configured audience value
+		audience, err := extractClaims(token, "aud")
+		if err != nil || audience != expectedAudience {
+			http.Error(rw, "Invalid audience", http.StatusForbidden)
+			return
+		}
+
 		if !ok {
 			qry := req.URL.Query()
 			qry.Del("code")
@@ -104,6 +112,14 @@ func (k *keycloakAuth) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
 		fmt.Printf("exchange auth code finished %+v\n", token)
 		if err != nil {
 			http.Error(rw, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		// Validate audience claim
+		expectedAudience := k.ClientID // or a configured audience value
+		audience, err := extractClaims(token, "aud")
+		if err != nil || audience != expectedAudience {
+			http.Error(rw, "Invalid audience", http.StatusForbidden)
 			return
 		}
 
@@ -267,6 +283,7 @@ func (k *keycloakAuth) verifyToken(token string) (bool, error) {
 
 	data := url.Values{
 		"token": {token},
+		"aud":   {k.ClientID},
 	}
 
 	req, err := http.NewRequest(
