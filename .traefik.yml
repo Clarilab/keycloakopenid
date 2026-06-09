@@ -32,3 +32,4 @@ testData:
   UserHeaderName: "X-Custom-Header"
   ConditionalAccessClaim: "groups"
   ConditionalAccessRegexp: ".*(?:admin).*"
+  Audience: "<CLIENT_ID>"
