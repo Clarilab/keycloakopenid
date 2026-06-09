@@ -25,6 +25,7 @@ type Config struct {
 	IgnorePathPrefixes      string `json:"ignore_path_prefixes"`
 	ConditionalAccessClaim  string `json:"conditional_access_claim"`
 	ConditionalAccessRegexp string `json:"conditional_access_regex"`
+	Audience                string `json:"audience"`
 
 	ClientIDFile           string `json:"client_id_file"`
 	ClientSecretFile       string `json:"client_secret_file"`
@@ -55,6 +56,7 @@ type keycloakAuth struct {
 	IgnorePathPrefixes      []string
 	ConditionalAccessClaim  string
 	ConditionalAccessRegexp string
+	Audience                string
 }
 
 type KeycloakTokenResponse struct {
@@ -247,6 +249,11 @@ func New(uctx context.Context, next http.Handler, config *Config, name string) (
 		ignorePathPrefixes = strings.Split(config.IgnorePathPrefixes, ",")
 	}
 
+	audience := config.Audience
+	if audience == "" {
+		audience = config.ClientID
+	}
+
 	return &keycloakAuth{
 		next:                    next,
 		KeycloakURL:             parsedURL,
@@ -263,5 +270,6 @@ func New(uctx context.Context, next http.Handler, config *Config, name string) (
 		ConditionalAccessClaim:  conditionalAccessClaim,
 		ConditionalAccessRegexp: conditionalAccessRegexp,
 		IgnorePathPrefixes:      ignorePathPrefixes,
+		Audience:                audience,
 	}, nil
 }
