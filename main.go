@@ -187,20 +187,14 @@ func (k *keycloakAuth) exchangeAuthCode(req *http.Request, authCode string, stat
 		"openid-connect",
 		"token",
 	)
-
-	params := url.Values{
-		"grant_type":    {"authorization_code"},
-		"client_id":     {k.ClientID},
-		"client_secret": {k.ClientSecret},
-		"code":          {authCode},
-		"redirect_uri":  {state.RedirectURL},
-	}
-
-	if k.Audience != "" {
-		params.Set("audience", k.Audience)
-	}
-
-	resp, err := http.PostForm(target.String(), params)
+	resp, err := http.PostForm(target.String(),
+		url.Values{
+			"grant_type":    {"authorization_code"},
+			"client_id":     {k.ClientID},
+			"client_secret": {k.ClientSecret},
+			"code":          {authCode},
+			"redirect_uri":  {state.RedirectURL},
+		})
 
 	if err != nil {
 		return "", err

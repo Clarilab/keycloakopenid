@@ -63,7 +63,6 @@ http:
           TokenCookieName: "<TOKEN_COOKIE_NAME (default: 'AUTH_TOKEN')"
           UseAuthHeader: "<true|false (default: false)"
           IgnorePathPrefixes: "/api,/favicon.ico [comma delimited] (optional)"
-          Audience: "<AUDIENCE (default: ClientID, required for Keycloak 26.6.2+)"
 ```
 
 Alternatively, ClientID and ClientSecret can be read from a file to support Docker Secrets and Kubernetes Secrets:
@@ -139,16 +138,6 @@ http:
           ConditionalAccessClaim: "groups"
           ConditionalAccessRegexp: ".*(?:/admin).*"
 ```
-
-## Keycloak 26.6.2+ Compatibility
-
-Starting with Keycloak 26.6.2, the token introspection endpoint validates that the authenticated client is present in the token's `aud` (audience) claim. If not, introspection returns `{"active": false}` and all authenticated requests will fail.
-
-To ensure compatibility:
-1. Set the `Audience` config field to match your Keycloak client's expected audience value
-2. In Keycloak, configure an **Audience protocol mapper** on the client that issues tokens to include your introspecting client's `client_id` in the token's `aud` claim
-
-The default value for `Audience` is your `ClientID`. If you have a custom audience configured in Keycloak, set it explicitly.
 
 ## Special thanks
 
